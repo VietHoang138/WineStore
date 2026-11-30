@@ -11,6 +11,7 @@ import { CheckoutPage } from '../pages/CheckoutPage';
 import { AdminDashboardPage } from '../pages/admin/AdminDashboardPage';
 import { AdminRolePage } from '../pages/admin/AdminRolePage';
 import { AdminUserListPage } from '../pages/admin/AdminUserListPage';
+import { AdminCategoryPage } from '../pages/admin/AdminCategoryPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
 import { ProtectedRoute } from '../components/guards/ProtectedRoute';
 
@@ -72,6 +73,14 @@ export const AppRoutes = () => {
         element={
           <ProtectedRoute requiredRole="ADMIN">
             <AdminUserListPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin/categories"
+        element={
+          <ProtectedRoute requiredRole="ADMIN">
+            <AdminCategoryPage />
           </ProtectedRoute>
         }
       />
