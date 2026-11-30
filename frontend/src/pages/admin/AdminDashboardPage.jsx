@@ -2,20 +2,29 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AdminLayout } from '../../components/admin/AdminLayout';
 import { roleService } from '../../services/roleService';
+import { userService } from '../../services/userService';
 
 export const AdminDashboardPage = () => {
   const [rolesSummary, setRolesSummary] = useState([]);
+  const [userTotal, setUserTotal] = useState(0);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchSummary = async () => {
       try {
-        const res = await roleService.getAllRoles();
-        if (res?.success) {
-          setRolesSummary(res.data);
+        const [rolesRes, usersRes] = await Promise.all([
+          roleService.getAllRoles(),
+          userService.getUsers({ limit: 1 }),
+        ]);
+
+        if (rolesRes?.success) {
+          setRolesSummary(rolesRes.data);
+        }
+        if (usersRes?.pagination) {
+          setUserTotal(usersRes.pagination.total);
         }
       } catch (err) {
-        console.error('Lỗi lấy thống kê vai trò:', err);
+        console.error('Lỗi lấy thống kê tổng quan:', err);
       } finally {
         setLoading(false);
       }
@@ -32,11 +41,22 @@ export const AdminDashboardPage = () => {
   return (
     <AdminLayout
       title="Bảng Điều Khiển Quản Trị"
-      subtitle="Tổng quan hệ thống và phân quyền vai trò quản trị viên"
+      subtitle="Tổng quan hệ thống, phân quyền vai trò và quản lý tài khoản người dùng"
     >
       <div className="admin-dashboard-view">
         {/* Thẻ thống kê tổng quan */}
         <div className="admin-stats-grid">
+          <div className="stat-card">
+            <div className="stat-icon">👥</div>
+            <div className="stat-info">
+              <span className="stat-label">Tổng người dùng hệ thống</span>
+              <strong className="stat-value">
+                {loading ? '...' : `${userTotal} tài khoản`}
+              </strong>
+              <p className="stat-desc">Bao gồm cả Admin và Khách hàng</p>
+            </div>
+          </div>
+
           <div className="stat-card stat-card-admin">
             <div className="stat-icon">🛡️</div>
             <div className="stat-info">
@@ -49,22 +69,13 @@ export const AdminDashboardPage = () => {
           </div>
 
           <div className="stat-card stat-card-user">
-            <div className="stat-icon">👥</div>
+            <div className="stat-icon">👤</div>
             <div className="stat-info">
               <span className="stat-label">Khách hàng (User)</span>
               <strong className="stat-value">
                 {loading ? '...' : `${userCount} tài khoản`}
               </strong>
-              <p className="stat-desc">Chỉ truy cập chức năng mua sắm</p>
-            </div>
-          </div>
-
-          <div className="stat-card">
-            <div className="stat-icon">🍾</div>
-            <div className="stat-info">
-              <span className="stat-label">Chức năng phân quyền</span>
-              <strong className="stat-value">Đang hoạt động</strong>
-              <p className="stat-desc">Kiểm soát bằng JWT & Middleware</p>
+              <p className="stat-desc">Truy cập chức năng mua sắm</p>
             </div>
           </div>
         </div>
@@ -72,14 +83,22 @@ export const AdminDashboardPage = () => {
         {/* Lối tắt chức năng nhanh */}
         <div className="admin-section-box">
           <div className="box-header">
-            <h3>Lối Tắt Quản Trị</h3>
+            <h3>Lối Tắt Quản Trị Hệ Thống</h3>
           </div>
           <div className="quick-actions-grid">
+            <Link to="/admin/users" className="quick-action-card">
+              <span className="action-icon">👥</span>
+              <div>
+                <h4>Quản Lý Người Dùng</h4>
+                <p>Xem danh sách, tìm kiếm, chỉnh sửa và khóa/mở khóa tài khoản</p>
+              </div>
+            </Link>
+
             <Link to="/admin/roles" className="quick-action-card">
               <span className="action-icon">🛡️</span>
               <div>
-                <h4>Quản Lý Phân Quyền</h4>
-                <p>Xem danh sách tài khoản, chuyển đổi quyền Admin & User</p>
+                <h4>Phân Quyền Vai Trò</h4>
+                <p>Thăng cấp Admin hoặc hạ quyền User cho tài khoản</p>
               </div>
             </Link>
 
