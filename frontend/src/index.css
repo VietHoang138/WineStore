@@ -1817,3 +1817,94 @@ a {
     grid-template-columns: 1fr;
   }
 }
+
+/* ===================================================
+   CATEGORY MANAGEMENT STYLES (PHẦN 1.4: QUẢN LÝ DANH MỤC)
+   =================================================== */
+
+.category-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.category-thumbnail-box {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  background-color: #f7f4f0;
+  border: 1px solid #e5ded8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.category-thumbnail-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.category-thumbnail-placeholder {
+  font-size: 1.5rem;
+}
+
+.category-title-text {
+  font-size: 1rem;
+  color: var(--primary-color);
+}
+
+.slug-tag {
+  background-color: #f3f0ec;
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  color: #6a575a;
+  border: 1px solid #e5ded8;
+}
+
+.category-desc-preview {
+  max-width: 250px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.badge-product-count {
+  background-color: #edf2f7;
+  color: #2d3748;
+  padding: 0.25rem 0.6rem;
+  border-radius: 12px;
+  font-size: 0.85rem;
+}
+
+.badge-product-count strong {
+  color: var(--primary-color);
+}
+
+.form-help {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-top: 0.35rem;
+}
+
+.form-help code {
+  color: var(--primary-color);
+  font-weight: 600;
+}
+
+.modal-danger-box {
+  margin-top: 1rem;
+  background-color: #fff5f5;
+  border-left: 4px solid #e53e3e;
+  padding: 0.85rem 1rem;
+  font-size: 0.9rem;
+  color: #9b2c2c;
+  border-radius: 4px;
+  line-height: 1.5;
+}
