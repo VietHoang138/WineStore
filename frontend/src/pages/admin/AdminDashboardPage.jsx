@@ -4,20 +4,23 @@ import { AdminLayout } from '../../components/admin/AdminLayout';
 import { roleService } from '../../services/roleService';
 import { userService } from '../../services/userService';
 import { categoryService } from '../../services/categoryService';
+import { productService } from '../../services/productService';
 
 export const AdminDashboardPage = () => {
   const [rolesSummary, setRolesSummary] = useState([]);
   const [userTotal, setUserTotal] = useState(0);
   const [categoryTotal, setCategoryTotal] = useState(0);
+  const [productTotal, setProductTotal] = useState(0);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchSummary = async () => {
       try {
-        const [rolesRes, usersRes, catRes] = await Promise.all([
+        const [rolesRes, usersRes, catRes, prodRes] = await Promise.all([
           roleService.getAllRoles(),
           userService.getUsers({ limit: 1 }),
           categoryService.getCategories({ all: true }),
+          productService.getProducts({ all: 'true', limit: 1 }),
         ]);
 
         if (rolesRes?.success) {
@@ -28,6 +31,9 @@ export const AdminDashboardPage = () => {
         }
         if (catRes?.data) {
           setCategoryTotal(catRes.data.length);
+        }
+        if (prodRes?.pagination) {
+          setProductTotal(prodRes.pagination.total);
         }
       } catch (err) {
         console.error('Lỗi lấy thống kê tổng quan:', err);
@@ -77,11 +83,13 @@ export const AdminDashboardPage = () => {
           </div>
 
           <div className="stat-card stat-card-user">
-            <div className="stat-icon">🍷</div>
+            <div className="stat-icon">🍾</div>
             <div className="stat-info">
-              <span className="stat-label">Hệ thống phân quyền</span>
-              <strong className="stat-value">Đang bảo vệ</strong>
-              <p className="stat-desc">Xác thực JWT & Phân quyền Role-based</p>
+              <span className="stat-label">Sản phẩm rượu vang</span>
+              <strong className="stat-value">
+                {loading ? '...' : `${productTotal} sản phẩm`}
+              </strong>
+              <p className="stat-desc">Đang quản lý trong kho</p>
             </div>
           </div>
         </div>
@@ -92,6 +100,14 @@ export const AdminDashboardPage = () => {
             <h3>Lối Tắt Quản Trị Hệ Thống</h3>
           </div>
           <div className="quick-actions-grid">
+            <Link to="/admin/products" className="quick-action-card">
+              <span className="action-icon">🍾</span>
+              <div>
+                <h4>Quản Lý Sản Phẩm</h4>
+                <p>Thêm, sửa, xóa, tìm kiếm và lọc sản phẩm theo danh mục & giá</p>
+              </div>
+            </Link>
+
             <Link to="/admin/categories" className="quick-action-card">
               <span className="action-icon">📂</span>
               <div>
