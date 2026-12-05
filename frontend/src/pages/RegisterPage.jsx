@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import { useToast } from '../hooks/useToast';
 
 export const RegisterPage = () => {
   const [formData, setFormData] = useState({
@@ -18,6 +19,7 @@ export const RegisterPage = () => {
   const [submitting, setSubmitting] = useState(false);
 
   const { register } = useAuth();
+  const toast = useToast();
   const navigate = useNavigate();
 
   const handleChange = (e) => {
@@ -90,12 +92,15 @@ export const RegisterPage = () => {
       const res = await register(payload);
       if (res?.success) {
         setSuccessMessage('Đăng ký tài khoản thành công! Đang chuyển hướng...');
+        toast.success('Đăng ký tài khoản thành công!');
         setTimeout(() => {
           navigate('/', { replace: true });
         }, 1200);
       }
     } catch (err) {
-      setApiError(err?.message || 'Đăng ký không thành công. Vui lòng kiểm tra lại thông tin.');
+      const errMsg = err?.message || 'Đăng ký không thành công. Vui lòng kiểm tra lại thông tin.';
+      setApiError(errMsg);
+      toast.error(errMsg);
     } finally {
       setSubmitting(false);
     }
