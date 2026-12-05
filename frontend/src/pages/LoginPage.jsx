@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import { useToast } from '../hooks/useToast';
 
 export const LoginPage = () => {
   const [email, setEmail] = useState('');
@@ -11,6 +12,7 @@ export const LoginPage = () => {
   const [submitting, setSubmitting] = useState(false);
 
   const { login } = useAuth();
+  const toast = useToast();
   const navigate = useNavigate();
   const location = useLocation();
   const from = location.state?.from?.pathname || '/';
@@ -49,6 +51,7 @@ export const LoginPage = () => {
     try {
       const res = await login({ email: email.trim(), matKhau });
       if (res?.success) {
+        toast.success(`Chào mừng ${res.data?.user?.fullName || 'bạn'} đăng nhập thành công!`);
         // Nếu là Admin thì có thể ưu tiên điều hướng về trang Admin nếu chưa có đường dẫn trước đó
         const roles = res.data?.user?.roles || [];
         if (roles.includes('ADMIN') && from === '/') {
@@ -58,7 +61,9 @@ export const LoginPage = () => {
         }
       }
     } catch (err) {
-      setApiError(err?.message || 'Đăng nhập không thành công. Vui lòng kiểm tra lại email và mật khẩu.');
+      const errMsg = err?.message || 'Đăng nhập không thành công. Vui lòng kiểm tra lại email và mật khẩu.';
+      setApiError(errMsg);
+      toast.error(errMsg);
     } finally {
       setSubmitting(false);
     }
