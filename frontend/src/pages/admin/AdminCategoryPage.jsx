@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { AdminLayout } from '../../components/admin/AdminLayout';
 import { categoryService } from '../../services/categoryService';
+import { imageService } from '../../services/imageService';
+import { getImageUrl } from '../../utils/imageHelper';
 
 // Hàm tự động tạo slug từ tên tiếng Việt
 const slugify = (text) => {
@@ -19,6 +21,7 @@ const slugify = (text) => {
 
 export const AdminCategoryPage = () => {
   const [categories, setCategories] = useState([]);
+  const [availableImages, setAvailableImages] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -70,6 +73,12 @@ export const AdminCategoryPage = () => {
 
   useEffect(() => {
     fetchCategories();
+    imageService
+      .getImages('categories')
+      .then((res) => {
+        if (res?.success) setAvailableImages(res.data || []);
+      })
+      .catch(() => {});
   }, []);
 
   const handleSearchSubmit = (e) => {
@@ -341,7 +350,7 @@ export const AdminCategoryPage = () => {
                         <div className="category-thumbnail-box">
                           {item.HinhAnh ? (
                             <img
-                              src={item.HinhAnh}
+                              src={getImageUrl(item.HinhAnh)}
                               alt={item.TenDanhMuc}
                               className="category-thumbnail-img"
                               onError={(e) => {
@@ -485,7 +494,32 @@ export const AdminCategoryPage = () => {
                 </div>
 
                 <div className="form-group">
-                  <label>Đường dẫn hình ảnh (URL):</label>
+                  <label>Hình ảnh trong thư mục Images/Categories:</label>
+                  {availableImages.length > 0 && (
+                    <select
+                      value={
+                        availableImages.some((img) => img.path === formModal.formData.hinhAnh)
+                          ? formModal.formData.hinhAnh
+                          : ''
+                      }
+                      onChange={(e) => {
+                        if (e.target.value) {
+                          setFormModal({
+                            ...formModal,
+                            formData: { ...formModal.formData, hinhAnh: e.target.value },
+                          });
+                        }
+                      }}
+                      style={{ marginBottom: '0.5rem' }}
+                    >
+                      <option value="">-- Chọn ảnh từ thư mục Images/Categories --</option>
+                      {availableImages.map((img) => (
+                        <option key={img.path} value={img.path}>
+                          {img.fileName}
+                        </option>
+                      ))}
+                    </select>
+                  )}
                   <input
                     type="text"
                     value={formModal.formData.hinhAnh}
@@ -495,8 +529,16 @@ export const AdminCategoryPage = () => {
                         formData: { ...formModal.formData, hinhAnh: e.target.value },
                       })
                     }
-                    placeholder="Images/Categories/red-wine.jpg hoặc https://..."
+                    placeholder="Images/Categories/ten-anh.jpg"
                   />
+                  {formModal.formData.hinhAnh && (
+                    <div className="image-preview-box">
+                      <img
+                        src={getImageUrl(formModal.formData.hinhAnh)}
+                        alt="Xem trước ảnh"
+                      />
+                    </div>
+                  )}
                 </div>
 
                 <div className="form-group">

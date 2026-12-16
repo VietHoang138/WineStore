@@ -4,6 +4,7 @@ import { productService } from '../services/productService';
 import { cartService } from '../services/cartService';
 import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../hooks/useToast';
+import { getImageUrl, LOCAL_WINE_PLACEHOLDER } from '../utils/imageHelper';
 
 export const ProductDetailPage = () => {
   const { idOrSlug } = useParams();
@@ -23,10 +24,7 @@ export const ProductDetailPage = () => {
         const res = await productService.getProductByIdOrSlug(idOrSlug);
         if (res?.data) {
           setProduct(res.data);
-          setActiveImage(
-            res.data.images?.[0]?.DuongDanAnh ||
-              'https://via.placeholder.com/400x550?text=Wine+Detail'
-          );
+          setActiveImage(getImageUrl(res.data.images?.[0]?.DuongDanAnh));
         }
       } catch (err) {
         console.error('Error fetching product detail:', err);
@@ -105,21 +103,38 @@ export const ProductDetailPage = () => {
       <div className="product-detail-layout">
         <div className="product-detail-gallery">
           <div className="product-detail-image">
-            <img src={activeImage} alt={product.TenSanPham} />
+            <img
+              src={activeImage || LOCAL_WINE_PLACEHOLDER}
+              alt={product.TenSanPham}
+              onError={(e) => {
+                e.target.onerror = null;
+                e.target.src = LOCAL_WINE_PLACEHOLDER;
+              }}
+            />
           </div>
 
           {product.images && product.images.length > 1 && (
             <div className="product-thumbnails">
-              {product.images.map((img) => (
-                <button
-                  type="button"
-                  key={img.MaHinhAnh}
-                  className={`thumb-btn ${activeImage === img.DuongDanAnh ? 'active' : ''}`}
-                  onClick={() => setActiveImage(img.DuongDanAnh)}
-                >
-                  <img src={img.DuongDanAnh} alt={product.TenSanPham} />
-                </button>
-              ))}
+              {product.images.map((img) => {
+                const imgUrl = getImageUrl(img.DuongDanAnh);
+                return (
+                  <button
+                    type="button"
+                    key={img.MaHinhAnh}
+                    className={`thumb-btn ${activeImage === imgUrl ? 'active' : ''}`}
+                    onClick={() => setActiveImage(imgUrl)}
+                  >
+                    <img
+                      src={imgUrl}
+                      alt={product.TenSanPham}
+                      onError={(e) => {
+                        e.target.onerror = null;
+                        e.target.src = LOCAL_WINE_PLACEHOLDER;
+                      }}
+                    />
+                  </button>
+                );
+              })}
             </div>
           )}
         </div>

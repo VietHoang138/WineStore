@@ -3070,3 +3070,32 @@ a {
   padding: 0.95rem 1.5rem;
   background-color: #faf7f4;
 }
+
+/* Preview ảnh local trong Modal & Thumbnail Danh Mục Trang Chủ */
+.image-preview-box {
+  margin-top: 0.6rem;
+  width: 96px;
+  height: 96px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  padding: 0.25rem;
+  background-color: #faf8f5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.image-preview-box img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.category-card-thumb {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 1px solid var(--border-color);
+}
