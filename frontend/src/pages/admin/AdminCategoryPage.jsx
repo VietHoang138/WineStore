@@ -325,7 +325,6 @@ export const AdminCategoryPage = () => {
                     <th>Mã ID</th>
                     <th>Hình Ảnh</th>
                     <th>Tên Danh Mục</th>
-                    <th>Đường Dẫn (Slug)</th>
                     <th>Mô Tả</th>
                     <th>Sản Phẩm</th>
                     <th>Trạng Thái</th>
@@ -361,9 +360,6 @@ export const AdminCategoryPage = () => {
                       </td>
                       <td>
                         <strong className="category-title-text">{item.TenDanhMuc}</strong>
-                      </td>
-                      <td>
-                        <code className="slug-tag">/{item.DuongDan}</code>
                       </td>
                       <td>
                         <p className="category-desc-preview" title={item.MoTa}>

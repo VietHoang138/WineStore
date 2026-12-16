@@ -2,7 +2,7 @@ import React from 'react';
 import { NavLink, Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 
-export const AdminLayout = ({ children, title, subtitle }) => {
+export const AdminLayout = ({ children, title, subtitle, contentClassName = '' }) => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
@@ -99,7 +99,7 @@ export const AdminLayout = ({ children, title, subtitle }) => {
       </aside>
 
       {/* Main Content Area */}
-      <div className="admin-main-content">
+      <div className={`admin-main-content ${contentClassName}`.trim()}>
         <header className="admin-topbar">
           <div>
             <h1 className="admin-page-title">{title || 'Trang Quản Trị'}</h1>
