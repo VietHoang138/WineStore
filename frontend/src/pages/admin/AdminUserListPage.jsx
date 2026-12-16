@@ -412,7 +412,7 @@ export const AdminUserListPage = () => {
                               className="btn-action-view"
                               title="Xem chi tiết tài khoản"
                             >
-                              👁️ Chi tiết
+                              👁️ Xem
                             </button>
 
                             <button

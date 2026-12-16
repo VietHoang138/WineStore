@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { productService } from '../services/productService';
+import { getImageUrl, LOCAL_WINE_PLACEHOLDER } from '../utils/imageHelper';
 
 export const ProductListPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -161,9 +162,13 @@ export const ProductListPage = () => {
                 <div key={p.MaSanPham} className="product-card">
                   <div className="product-image-container">
                     <img
-                      src={p.AnhDaiDien || 'https://via.placeholder.com/300x400?text=Wine'}
+                      src={getImageUrl(p.AnhDaiDien)}
                       alt={p.TenSanPham}
                       className="product-image"
+                      onError={(e) => {
+                        e.target.onerror = null;
+                        e.target.src = LOCAL_WINE_PLACEHOLDER;
+                      }}
                     />
                   </div>
                   <h3>{p.TenSanPham}</h3>

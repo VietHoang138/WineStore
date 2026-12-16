@@ -7,6 +7,7 @@ import categoryRoutes from './categoryRoutes.js';
 import cartRoutes from './cartRoutes.js';
 import orderRoutes from './orderRoutes.js';
 import dashboardRoutes from './dashboardRoutes.js';
+import imageRoutes from './imageRoutes.js';
 
 const router = express.Router();
 
@@ -18,6 +19,7 @@ router.use('/categories', categoryRoutes);
 router.use('/cart', cartRoutes);
 router.use('/orders', orderRoutes);
 router.use('/dashboard', dashboardRoutes);
+router.use('/images', imageRoutes);
 
 // Health check route
 router.get('/health', (req, res) => {

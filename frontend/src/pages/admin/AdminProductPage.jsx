@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { AdminLayout } from '../../components/admin/AdminLayout';
 import { productService } from '../../services/productService';
 import { categoryService } from '../../services/categoryService';
+import { imageService } from '../../services/imageService';
+import { getImageUrl, LOCAL_WINE_PLACEHOLDER } from '../../utils/imageHelper';
 
 const slugify = (text) => {
   if (!text) return '';
@@ -39,6 +41,7 @@ const EMPTY_FORM = {
 export const AdminProductPage = () => {
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
+  const [availableImages, setAvailableImages] = useState([]);
   const [pagination, setPagination] = useState({ total: 0, page: 1, limit: 10, totalPages: 1 });
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -111,6 +114,12 @@ export const AdminProductPage = () => {
 
   useEffect(() => {
     fetchCategories();
+    imageService
+      .getImages('products')
+      .then((res) => {
+        if (res?.success) setAvailableImages(res.data || []);
+      })
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -495,7 +504,7 @@ export const AdminProductPage = () => {
                         <div className="category-thumbnail-box">
                           {item.AnhDaiDien ? (
                             <img
-                              src={item.AnhDaiDien}
+                              src={getImageUrl(item.AnhDaiDien)}
                               alt={item.TenSanPham}
                               className="category-thumbnail-img"
                               onError={(e) => {
@@ -655,11 +664,12 @@ export const AdminProductPage = () => {
                 <div className="product-detail-modal-grid">
                   <div className="product-detail-modal-img">
                     <img
-                      src={
-                        detailModal.product.images?.[0]?.DuongDanAnh ||
-                        'https://via.placeholder.com/300x400?text=Wine'
-                      }
+                      src={getImageUrl(detailModal.product.images?.[0]?.DuongDanAnh)}
                       alt={detailModal.product.TenSanPham}
+                      onError={(e) => {
+                        e.target.onerror = null;
+                        e.target.src = LOCAL_WINE_PLACEHOLDER;
+                      }}
                     />
                   </div>
                   <div className="product-detail-modal-info">
@@ -959,13 +969,43 @@ export const AdminProductPage = () => {
 
                 <div className="form-row-2">
                   <div className="form-group">
-                    <label>Đường dẫn ảnh đại diện (URL):</label>
+                    <label>Ảnh đại diện (trong thư mục Images/Products):</label>
+                    {availableImages.length > 0 && (
+                      <select
+                        value={
+                          availableImages.some((img) => img.path === formModal.formData.anhDaiDien)
+                            ? formModal.formData.anhDaiDien
+                            : ''
+                        }
+                        onChange={(e) => {
+                          if (e.target.value) {
+                            handleFieldChange('anhDaiDien', e.target.value);
+                          }
+                        }}
+                        style={{ marginBottom: '0.5rem' }}
+                      >
+                        <option value="">-- Chọn ảnh từ thư mục Images/Products --</option>
+                        {availableImages.map((img) => (
+                          <option key={img.path} value={img.path}>
+                            {img.fileName}
+                          </option>
+                        ))}
+                      </select>
+                    )}
                     <input
                       type="text"
                       value={formModal.formData.anhDaiDien}
                       onChange={(e) => handleFieldChange('anhDaiDien', e.target.value)}
-                      placeholder="Images/Products/wine.jpg hoặc https://..."
+                      placeholder="Images/Products/ten-anh.jpg"
                     />
+                    {formModal.formData.anhDaiDien && (
+                      <div className="image-preview-box">
+                        <img
+                          src={getImageUrl(formModal.formData.anhDaiDien)}
+                          alt="Xem trước ảnh"
+                        />
+                      </div>
+                    )}
                   </div>
 
                   <div className="form-group">

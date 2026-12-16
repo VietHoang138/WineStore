@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { cartService } from '../services/cartService';
+import { getImageUrl, LOCAL_WINE_PLACEHOLDER } from '../utils/imageHelper';
 
 export const CartPage = () => {
   const [cart, setCart] = useState(null);
@@ -55,9 +56,13 @@ export const CartPage = () => {
             {items.map((item) => (
               <div key={item.MaChiTietGioHang} className="cart-item">
                 <img
-                  src={item.AnhDaiDien || 'https://via.placeholder.com/80x100?text=Wine'}
+                  src={getImageUrl(item.AnhDaiDien)}
                   alt={item.TenSanPham}
                   className="cart-item-image"
+                  onError={(e) => {
+                    e.target.onerror = null;
+                    e.target.src = LOCAL_WINE_PLACEHOLDER;
+                  }}
                 />
                 <div className="cart-item-info">
                   <h4>{item.TenSanPham}</h4>

@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import morgan from 'morgan';
 import routes from './routes/index.js';
+import { IMAGES_ROOT } from './controllers/imageController.js';
 import { notFoundHandler, errorHandler } from './middlewares/errorMiddleware.js';
 
 const app = express();
@@ -19,6 +20,9 @@ app.use(express.urlencoded({ extended: true }));
 if (process.env.NODE_ENV !== 'production') {
   app.use(morgan('dev'));
 }
+
+// Phục vụ file ảnh tĩnh từ thư mục Images/ (Categories & Products)
+app.use('/Images', express.static(IMAGES_ROOT));
 
 // API Routes
 app.use('/api', routes);

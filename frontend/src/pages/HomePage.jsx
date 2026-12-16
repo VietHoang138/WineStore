@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { productService } from '../services/productService';
 import { useToast } from '../hooks/useToast';
+import { getImageUrl, LOCAL_WINE_PLACEHOLDER } from '../utils/imageHelper';
 
 export const HomePage = () => {
   const [featuredProducts, setFeaturedProducts] = useState([]);
@@ -124,7 +125,19 @@ export const HomePage = () => {
               className="category-card"
             >
               <div className="category-card-top">
-                <span className="category-card-icon">🍷</span>
+                {cat.HinhAnh ? (
+                  <img
+                    src={getImageUrl(cat.HinhAnh)}
+                    alt={cat.TenDanhMuc}
+                    className="category-card-thumb"
+                    onError={(e) => {
+                      e.target.onerror = null;
+                      e.target.src = LOCAL_WINE_PLACEHOLDER;
+                    }}
+                  />
+                ) : (
+                  <span className="category-card-icon">🍷</span>
+                )}
                 {cat.SoLuongSanPham != null && (
                   <span className="category-card-count">{cat.SoLuongSanPham} SP</span>
                 )}
@@ -158,9 +171,13 @@ export const HomePage = () => {
               <div key={p.MaSanPham} className="product-card">
                 <div className="product-image-container">
                   <img
-                    src={p.AnhDaiDien || 'https://via.placeholder.com/300x400?text=Wine'}
+                    src={getImageUrl(p.AnhDaiDien)}
                     alt={p.TenSanPham}
                     className="product-image"
+                    onError={(e) => {
+                      e.target.onerror = null;
+                      e.target.src = LOCAL_WINE_PLACEHOLDER;
+                    }}
                   />
                 </div>
                 {p.TenDanhMuc && <span className="product-cat-badge">{p.TenDanhMuc}</span>}
