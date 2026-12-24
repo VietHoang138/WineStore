@@ -3679,3 +3679,79 @@ a {
     align-items: flex-start;
   }
 }
+
+/* ===================================================
+   ADMIN ORDER MANAGEMENT STATUS BADGES
+   =================================================== */
+
+.order-status-pending {
+  background-color: #fefcbf;
+  color: #975a16;
+}
+
+.order-status-confirmed {
+  background-color: #ebf8ff;
+  color: #2b6cb0;
+}
+
+.order-status-processing {
+  background-color: #e9d8fd;
+  color: #553c9a;
+}
+
+.order-status-shipping {
+  background-color: #feebc8;
+  color: #c05621;
+}
+
+.order-status-completed {
+  background-color: #e6ffed;
+  color: #1a7f37;
+}
+
+.order-status-cancelled {
+  background-color: #ffebe9;
+  color: #cf222e;
+}
+
+.pay-status-unpaid {
+  background-color: #edf2f7;
+  color: #4a5568;
+}
+
+.pay-status-paid {
+  background-color: #e6ffed;
+  color: #1a7f37;
+}
+
+.pay-status-failed {
+  background-color: #ffebe9;
+  color: #cf222e;
+}
+
+.pay-status-refunded {
+  background-color: #feebc8;
+  color: #c05621;
+}
+
+/* Chống ngắt dòng các cột trong bảng Quản lý đơn hàng & Quản lý sản phẩm */
+.admin-orders-view .admin-table-card .admin-data-table th,
+.admin-orders-view .admin-table-card .admin-data-table td,
+.admin-products-view .admin-table-card .admin-data-table th,
+.admin-products-view .admin-table-card .admin-data-table td {
+  white-space: nowrap;
+  padding: 0.75rem 0.85rem;
+}
+
+.admin-orders-view .admin-table-card .status-pill,
+.admin-products-view .admin-table-card .status-pill,
+.admin-products-view .admin-table-card .stock-badge {
+  display: inline-block;
+  width: fit-content;
+  white-space: nowrap;
+}
+
+.admin-orders-view .admin-table-card .product-name-cell,
+.admin-products-view .admin-table-card .product-name-cell {
+  gap: 0.25rem;
+}

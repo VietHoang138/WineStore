@@ -75,6 +75,16 @@ export const AdminLayout = ({ children, title, subtitle, contentClassName = '' }
             <span>Sản Phẩm Rượu Vang</span>
           </NavLink>
 
+          <NavLink
+            to="/admin/orders"
+            className={({ isActive }) =>
+              `admin-nav-item ${isActive ? 'active' : ''}`
+            }
+          >
+            <span className="nav-icon">📦</span>
+            <span>Quản Lý Đơn Hàng</span>
+          </NavLink>
+
           <div className="nav-group-title">ĐIỀU HƯỚNG</div>
           <Link to="/" className="admin-nav-item link-store">
             <span className="nav-icon">🛒</span>
