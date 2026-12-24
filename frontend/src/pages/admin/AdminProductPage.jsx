@@ -485,7 +485,7 @@ export const AdminProductPage = () => {
                   <tr>
                     <th>ID</th>
                     <th>Ảnh</th>
-                    <th>Mã SKU</th>
+                    <th>Mã SP</th>
                     <th>Tên Sản Phẩm</th>
                     <th>Danh Mục</th>
                     <th>Giá Bán</th>
@@ -858,20 +858,6 @@ export const AdminProductPage = () => {
                     )}
                   </div>
 
-                  <div className="form-group">
-                    <label>Giá gốc (VNĐ):</label>
-                    <input
-                      type="number"
-                      min="0"
-                      value={formModal.formData.giaGoc}
-                      onChange={(e) => handleFieldChange('giaGoc', e.target.value)}
-                      placeholder="650000"
-                      className={formModal.errors.giaGoc ? 'input-error' : ''}
-                    />
-                    {formModal.errors.giaGoc && (
-                      <span className="error-text">{formModal.errors.giaGoc}</span>
-                    )}
-                  </div>
 
                   <div className="form-group">
                     <label>
