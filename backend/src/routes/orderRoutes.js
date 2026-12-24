@@ -3,6 +3,7 @@ import {
   getMyOrders,
   getOrderById,
   createOrder,
+  cancelMyOrder,
   getAllOrdersAdmin,
   getOrderByIdAdmin,
   updateOrderStatusAdmin,
@@ -22,5 +23,6 @@ router.patch('/admin/:id/status', requireRoles('ADMIN'), updateOrderStatusAdmin)
 router.get('/my-orders', getMyOrders);
 router.post('/', createOrder);
 router.get('/:id', getOrderById);
+router.patch('/:id/cancel', cancelMyOrder);
 
 export default router;

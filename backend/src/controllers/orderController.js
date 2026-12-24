@@ -11,30 +11,39 @@ const ALLOWED_ORDER_STATUSES = [
 ];
 const ALLOWED_PAYMENT_STATUSES = ['UNPAID', 'PAID', 'FAILED', 'REFUNDED'];
 
-// Lấy danh sách đơn hàng của người dùng hiện tại
+// Lấy danh sách đơn hàng của người dùng hiện tại (hỗ trợ lọc theo trạng thái)
 export const getMyOrders = async (req, res, next) => {
   try {
     const userId = req.user.id;
+    const { status } = req.query;
     const pool = await connectDB();
+    const request = pool.request().input('MaKhachHang', sql.BigInt, userId);
 
-    const result = await pool
-      .request()
-      .input('MaKhachHang', sql.BigInt, userId)
-      .query(`
-        SELECT 
-          MaDonHang,
-          MaDonHangCode,
-          TongTienHang,
-          PhiVanChuyen,
-          TongThanhToan,
-          TrangThaiDonHang,
-          TrangThaiThanhToan,
-          PhuongThucThanhToan,
-          NgayDat
-        FROM DonHang
-        WHERE MaKhachHang = @MaKhachHang
-        ORDER BY NgayDat DESC
-      `);
+    let whereClause = 'WHERE dh.MaKhachHang = @MaKhachHang';
+    if (status && ALLOWED_ORDER_STATUSES.includes(status.trim().toUpperCase())) {
+      whereClause += ' AND dh.TrangThaiDonHang = @Status';
+      request.input('Status', sql.NVarChar(30), status.trim().toUpperCase());
+    }
+
+    const result = await request.query(`
+      SELECT 
+        dh.MaDonHang,
+        dh.MaDonHangCode,
+        dh.TenNguoiNhan,
+        dh.SoDienThoaiNhan,
+        dh.DiaChiGiaoHang,
+        dh.TongTienHang,
+        dh.PhiVanChuyen,
+        dh.TongThanhToan,
+        dh.TrangThaiDonHang,
+        dh.TrangThaiThanhToan,
+        dh.PhuongThucThanhToan,
+        dh.NgayDat,
+        (SELECT ISNULL(SUM(SoLuong), 0) FROM ChiTietDonHang WHERE MaDonHang = dh.MaDonHang) AS TongSoLuongSP
+      FROM DonHang dh
+      ${whereClause}
+      ORDER BY dh.NgayDat DESC
+    `);
 
     return res.status(200).json({
       success: true,
@@ -527,6 +536,90 @@ export const updateOrderStatusAdmin = async (req, res, next) => {
     return res.status(200).json({
       success: true,
       message: `Cập nhật đơn hàng ${currentOrder.MaDonHangCode} thành công!`,
+      data: updateRes.recordset[0],
+    });
+  } catch (error) {
+    try {
+      await transaction.rollback();
+    } catch {
+      // ignore rollback error
+    }
+    next(error);
+  }
+};
+
+// ==========================================
+// USER: HỦY ĐƠN HÀNG CỦA CHÍNH MÌNH (KHI CÒN PENDING)
+// ==========================================
+export const cancelMyOrder = async (req, res, next) => {
+  const { id } = req.params;
+  const userId = req.user.id;
+
+  const pool = await connectDB();
+  const transaction = new sql.Transaction(pool);
+
+  try {
+    await transaction.begin();
+
+    const orderRes = await new sql.Request(transaction)
+      .input('MaDonHang', sql.BigInt, id)
+      .input('MaKhachHang', sql.BigInt, userId)
+      .query(`
+        SELECT MaDonHang, MaDonHangCode, TrangThaiDonHang
+        FROM DonHang
+        WHERE MaDonHang = @MaDonHang AND MaKhachHang = @MaKhachHang
+      `);
+
+    if (orderRes.recordset.length === 0) {
+      await transaction.rollback();
+      return res.status(404).json({
+        success: false,
+        message: 'Không tìm thấy đơn hàng.',
+      });
+    }
+
+    const order = orderRes.recordset[0];
+    if (order.TrangThaiDonHang !== 'PENDING') {
+      await transaction.rollback();
+      return res.status(400).json({
+        success: false,
+        message: 'Chỉ có thể hủy đơn hàng khi đang ở trạng thái Chờ xác nhận.',
+      });
+    }
+
+    // Hoàn lại tồn kho cho các sản phẩm trong đơn
+    const orderItems = await new sql.Request(transaction)
+      .input('MaDonHang', sql.BigInt, id)
+      .query('SELECT MaSanPham, SoLuong FROM ChiTietDonHang WHERE MaDonHang = @MaDonHang AND MaSanPham IS NOT NULL');
+
+    for (const item of orderItems.recordset) {
+      await new sql.Request(transaction)
+        .input('MaSanPham', sql.BigInt, item.MaSanPham)
+        .input('SoLuong', sql.Int, item.SoLuong)
+        .query(`
+          UPDATE SanPham
+          SET SoLuongTon = SoLuongTon + @SoLuong,
+              TrangThai = CASE WHEN TrangThai = N'OUT_OF_STOCK' THEN N'ACTIVE' ELSE TrangThai END,
+              NgayCapNhat = SYSDATETIME()
+          WHERE MaSanPham = @MaSanPham
+        `);
+    }
+
+    const updateRes = await new sql.Request(transaction)
+      .input('MaDonHang', sql.BigInt, id)
+      .query(`
+        UPDATE DonHang
+        SET TrangThaiDonHang = N'CANCELLED',
+            NgayCapNhat = SYSDATETIME()
+        OUTPUT INSERTED.*
+        WHERE MaDonHang = @MaDonHang;
+      `);
+
+    await transaction.commit();
+
+    return res.status(200).json({
+      success: true,
+      message: `Đã hủy đơn hàng ${order.MaDonHangCode} thành công.`,
       data: updateRes.recordset[0],
     });
   } catch (error) {
