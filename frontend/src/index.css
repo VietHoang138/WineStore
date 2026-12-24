@@ -3755,3 +3755,191 @@ a {
 .admin-products-view .admin-table-card .product-name-cell {
   gap: 0.25rem;
 }
+
+/* ===================================================
+   USER ORDER TRACKING PAGE (/orders)
+   =================================================== */
+
+.order-status-tabs {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+}
+
+.order-tab-btn {
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  border: 1px solid var(--border-color);
+  background-color: #fff;
+  color: var(--text-main);
+  font-size: 0.88rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.order-tab-btn:hover {
+  background-color: #f6f2ed;
+}
+
+.order-tab-btn.active {
+  background-color: var(--primary-color);
+  color: #fff;
+  border-color: var(--primary-color);
+  font-weight: 600;
+}
+
+.my-orders-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.my-order-card {
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+}
+
+.my-order-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  background-color: #fcfaf8;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.my-order-code-group {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.order-date-text {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.my-order-badges {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+/* Order Tracking Progress Bar */
+.order-tracking-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+  padding: 1rem 1.25rem;
+  background-color: #fff;
+  border-bottom: 1px dashed #ece6df;
+}
+
+.tracking-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  position: relative;
+  color: #999;
+}
+
+.tracking-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background-color: #ede8e2;
+  color: #777;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.tracking-label {
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-align: center;
+}
+
+.tracking-step.done .tracking-dot {
+  background-color: #1a7f37;
+  color: #fff;
+}
+
+.tracking-step.done .tracking-label {
+  color: #1a7f37;
+  font-weight: 600;
+}
+
+.order-cancelled-banner {
+  padding: 0.75rem 1.25rem;
+  background-color: #fff5f5;
+  color: #c53030;
+  font-size: 0.88rem;
+  font-weight: 600;
+  border-bottom: 1px solid #fed7d7;
+}
+
+.my-order-card-body {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1rem 1.25rem;
+  flex-wrap: wrap;
+}
+
+.my-order-info-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.9rem;
+  color: var(--text-main);
+}
+
+.my-order-summary-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.25rem;
+}
+
+.my-order-qty {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.my-order-total {
+  font-size: 1.25rem;
+  color: var(--primary-color);
+}
+
+.my-order-card-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding: 0.85rem 1.25rem;
+  background-color: #faf8f5;
+  border-top: 1px solid var(--border-color);
+}
+
+@media (max-width: 600px) {
+  .my-order-summary-col {
+    align-items: flex-start;
+  }
+
+  .order-tracking-bar {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+  }
+}

@@ -47,6 +47,11 @@ export const Header = () => {
             <NavLink to="/cart" onClick={closeMenu}>
               Giỏ hàng
             </NavLink>
+            {isAuthenticated && (
+              <NavLink to="/orders" onClick={closeMenu}>
+                Đơn hàng
+              </NavLink>
+            )}
             {isAdmin && (
               <NavLink to="/admin" className="nav-admin-link" onClick={closeMenu}>
                 🛡️ Quản trị (Admin)

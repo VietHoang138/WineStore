@@ -168,11 +168,11 @@ export const CheckoutPage = () => {
           </div>
 
           <div className="success-actions">
-            <Link to="/products" className="btn-primary">
-              Tiếp tục mua sắm
+            <Link to="/orders" className="btn-primary">
+              Theo dõi đơn hàng
             </Link>
-            <Link to="/" className="btn-secondary">
-              Về trang chủ
+            <Link to="/products" className="btn-secondary">
+              Tiếp tục mua sắm
             </Link>
           </div>
         </div>

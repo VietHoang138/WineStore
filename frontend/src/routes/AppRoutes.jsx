@@ -8,6 +8,7 @@ import { ProductListPage } from '../pages/ProductListPage';
 import { ProductDetailPage } from '../pages/ProductDetailPage';
 import { CartPage } from '../pages/CartPage';
 import { CheckoutPage } from '../pages/CheckoutPage';
+import { MyOrdersPage } from '../pages/MyOrdersPage';
 import { AdminDashboardPage } from '../pages/admin/AdminDashboardPage';
 import { AdminRolePage } from '../pages/admin/AdminRolePage';
 import { AdminUserListPage } from '../pages/admin/AdminUserListPage';
@@ -49,6 +50,14 @@ export const AppRoutes = () => {
         element={
           <ProtectedRoute>
             <CheckoutPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/orders"
+        element={
+          <ProtectedRoute>
+            <MyOrdersPage />
           </ProtectedRoute>
         }
       />
